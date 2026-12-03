@@ -1,0 +1,22 @@
+groups:
+  - name: realestate-api
+    rules:
+      # Threshold: секундэд 5-аас олон хүсэлт 30 секунд үргэлжилбэл дохиолол өгнө.
+      - alert: HighRequestRate
+        expr: sum(rate(http_requests_total{job="realestate-api"}[1m])) > 5
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Зарын API-д ачаалал өндөр байна"
+          description: "Сүүлийн 1 минутад секундэд {{ $value | printf \"%.1f\" }} хүсэлт ирж байна (босго: 5)."
+
+      # Апп-аас metrics уншиж чадахгүй бол (апп унтарсан).
+      - alert: ApiDown
+        expr: up{job="realestate-api"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Зарын API хариу өгөхгүй байна"
+          description: "Prometheus {{ $labels.instance }}-оос metrics уншиж чадахгүй байна."
